@@ -1,0 +1,28 @@
+name: Test
+
+# Reusable quality gate: lint + format-check + mypy + pytest.
+# Called by ci.yml (on PRs) and release.yml (before publishing).
+on:
+  workflow_call:
+
+env:
+  UV_VERSION: "0.6.4"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+        with:
+          version: ${{ env.UV_VERSION }}
+          enable-cache: true
+      - run: uv sync --locked
+      - name: Lint
+        run: uv run ruff check .
+      - name: Format check
+        run: uv run ruff format --check .
+      - name: Typecheck
+        run: uv run mypy
+      - name: Test
+        run: uv run pytest

@@ -1,0 +1,79 @@
+replicaCount: 1
+
+image:
+  repository: ghcr.io/jcserv/python-mcp-template
+  pullPolicy: IfNotPresent
+  # Defaults to the chart appVersion (sha-<short> at publish time).
+  tag: ""
+
+imagePullSecrets: []
+nameOverride: ""
+fullnameOverride: ""
+
+# MCP-specific knobs.
+app:
+  transport: streamable-http
+  # When set, the deployment wires APP_AUTH_TOKEN from existingSecret under
+  # this key. Leave empty to run without bearer auth (in-cluster only).
+  authTokenSecret: ""
+
+service:
+  type: ClusterIP
+  port: 8000
+
+# Off by default: LibreChat usually reaches the server in-cluster via the
+# Service (http://<release>-python-mcp-template:8000/mcp). Enable for external
+# access behind an ingress controller.
+ingress:
+  enabled: false
+  className: ""
+  annotations: {}
+  hosts:
+    - host: mcp.example.com
+      paths:
+        - path: /
+          pathType: Prefix
+  tls: []
+
+resources:
+  limits:
+    cpu: 500m
+    memory: 256Mi
+  requests:
+    cpu: 50m
+    memory: 64Mi
+
+# Reference a pre-created Secret and map env var -> secret key. Example:
+# existingSecret:
+#   name: mcp-secrets
+#   keys:
+#     APP_AUTH_TOKEN: auth-token
+#     APP_HOMELAB_TOKEN: homelab-token
+existingSecret:
+  name: ""
+  keys: {}
+
+# Plain (non-secret) env vars injected into the container.
+env: {}
+
+# MCP server is stateless; no volume needed by default.
+persistence:
+  enabled: false
+  size: 1Gi
+  storageClass: ""
+  accessModes:
+    - ReadWriteOnce
+
+networkPolicy:
+  enabled: false
+  # Pod selectors allowed to reach the server (e.g. LibreChat).
+  ingress: []
+
+pdb:
+  enabled: false
+  minAvailable: 1
+
+podAnnotations: {}
+nodeSelector: {}
+tolerations: []
+affinity: {}

@@ -1,0 +1,21 @@
+services:
+  mcp:
+    build: .
+    image: python-mcp-template
+    env_file:
+      - .env
+    environment:
+      APP_TRANSPORT: streamable-http
+      APP_HOST: 0.0.0.0
+      APP_PORT: "8000"
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
+
+  # Example downstream homelab service the MCP server integrates with.
+  # Replace with your real service; point APP_HOMELAB_BASE_URL at it.
+  # homelab:
+  #   image: ghcr.io/example/homelab-service:latest
+  #   ports:
+  #     - "9000:9000"
+  #   restart: unless-stopped
