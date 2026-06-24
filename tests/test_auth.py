@@ -13,7 +13,9 @@ def _app(token: str | None) -> TestClient:
     async def ok(_request: object) -> PlainTextResponse:
         return PlainTextResponse("ok")
 
-    app = Starlette(routes=[Route("/mcp", ok), Route("/health", ok)])
+    app = Starlette(
+        routes=[Route("/mcp", ok), Route("/health", ok), Route("/metrics", ok)]
+    )
     app.add_middleware(BearerAuthMiddleware, token=token)
     return TestClient(app)
 
@@ -50,3 +52,8 @@ def test_correct_token_accepted(header: str) -> None:
 def test_health_bypasses_auth() -> None:
     client = _app("secret")
     assert client.get("/health").status_code == 200
+
+
+def test_metrics_bypasses_auth() -> None:
+    client = _app("secret")
+    assert client.get("/metrics").status_code == 200

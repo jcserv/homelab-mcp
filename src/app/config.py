@@ -44,6 +44,14 @@ class Settings(BaseSettings):
     homelab_base_url: str = "http://localhost:9000"
     homelab_token: str | None = None
 
+    # Home Assistant integration.
+    home_assistant_base_url: str = (
+        "http://home-assistant.default.svc.cluster.local:8123"
+    )
+    home_assistant_token: str | None = None
+    ha_enable_writes: bool = False  # gate all HA write tools
+    ha_enable_unlock: bool = False  # extra gate: lock.unlock specifically
+
     @property
     def auth_enabled(self) -> bool:
         """Whether bearer-token auth should be enforced on the HTTP app."""

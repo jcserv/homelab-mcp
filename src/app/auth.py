@@ -29,9 +29,9 @@ class BearerAuthMiddleware:
             await self.app(scope, receive, send)
             return
 
-        # Health checks (k8s probes / Traefik) bypass auth so they stay green
-        # even when a token is configured.
-        if scope["path"] == "/health":
+        # Health + metrics bypass auth: k8s probes / Traefik and Prometheus
+        # scrape them. Both are NetworkPolicy-fenced (§5.5), never exposed.
+        if scope["path"] in ("/health", "/metrics"):
             await self.app(scope, receive, send)
             return
 

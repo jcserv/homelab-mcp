@@ -21,6 +21,13 @@ service:
   type: ClusterIP
   port: 8000
 
+# Prometheus scrape config. /metrics is unauthenticated + NetworkPolicy-fenced.
+metrics:
+  serviceMonitor:
+    enabled: false
+    interval: 30s
+    labels: {}
+
 # Off by default: LibreChat usually reaches the server in-cluster via the
 # Service (http://<release>-python-mcp-template:8000/mcp). Enable for external
 # access behind an ingress controller.
