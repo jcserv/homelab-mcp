@@ -1,7 +1,7 @@
 replicaCount: 1
 
 image:
-  repository: ghcr.io/jcserv/python-mcp-template
+  repository: ghcr.io/jcserv/homelab-mcp
   pullPolicy: IfNotPresent
   # Defaults to the chart appVersion (sha-<short> at publish time).
   tag: ""
@@ -29,7 +29,7 @@ metrics:
     labels: {}
 
 # Off by default: LibreChat usually reaches the server in-cluster via the
-# Service (http://<release>-python-mcp-template:8000/mcp). Enable for external
+# Service (http://<release>-homelab-mcp:8000/mcp). Enable for external
 # access behind an ingress controller.
 ingress:
   enabled: false

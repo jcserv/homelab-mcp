@@ -95,5 +95,5 @@ jobs:
       - name: Package and push
         run: |
           helm package charts/app
-          helm push python-mcp-template-*.tgz \
+          helm push homelab-mcp-*.tgz \
             oci://ghcr.io/${{ github.repository_owner }}/charts

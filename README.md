@@ -1,7 +1,7 @@
-# python-mcp-template
+# homelab-mcp
 
-Batteries-included template for building **Python MCP servers** for homelab
-integrations — wired to plug into [LibreChat](https://www.librechat.ai/).
+A **Python MCP server** that exposes the homelab K3s cluster to LLM agents —
+wired to plug into [LibreChat](https://www.librechat.ai/).
 
 Ships the full toolchain: `uv` + `pyproject.toml`, strict `ruff` + `mypy`,
 `pytest` with coverage, pre-commit, GitHub Actions CI (lint → typecheck → test
@@ -79,16 +79,14 @@ mcpServers:
 ## Releases & Helm
 
 A Helm chart lives in `charts/app/`. The `release.yml` workflow publishes a
-multi-arch Docker image and an OCI chart package to GHCR on every push to `main`
-— **but the template repo ships it disabled**: `release.yml`'s `push:` trigger
-is commented out so the template never publishes on its own pushes
-(`workflow_dispatch` stays active for manual runs).
+multi-arch Docker image (`ghcr.io/jcserv/homelab-mcp`) and an OCI chart package
+(`ghcr.io/jcserv/charts/homelab-mcp`) to GHCR on every push to `main`
+(`workflow_dispatch` also runs it manually).
 
-When you adopt this template, uncomment the `push: branches: [main]` block in
-`.github/workflows/release.yml` to turn on auto-publish. The chart version is
-stamped from CI (`1.0.<run_number>`) at publish time; the source `Chart.yaml`
-keeps a dev default. See [`docs/librechat.md`](docs/librechat.md#deploy-with-helm)
-for install instructions.
+The chart version is stamped from CI (`1.0.<run_number>`) at publish time; the
+source `Chart.yaml` keeps a dev default. See
+[`docs/librechat.md`](docs/librechat.md#deploy-with-helm) for install
+instructions.
 
 ## Layout
 

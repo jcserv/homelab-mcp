@@ -1,13 +1,13 @@
 apiVersion: v2
-name: python-mcp-template
+name: homelab-mcp
 description: MCP server for homelab integrations, wired for LibreChat.
 type: application
 # Dev defaults. CI overwrites version + appVersion at publish time
 # (version: 1.0.<run_number>, appVersion: "sha-<short>").
 version: 0.1.0
 appVersion: "0.1.0"
-home: https://github.com/jcserv/python-mcp-template
+home: https://github.com/jcserv/homelab-mcp
 sources:
-  - https://github.com/jcserv/python-mcp-template
+  - https://github.com/jcserv/homelab-mcp
 maintainers:
   - name: jcserv
