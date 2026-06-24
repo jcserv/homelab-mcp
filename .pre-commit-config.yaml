@@ -6,12 +6,16 @@ repos:
         args: [--fix]
       - id: ruff-format
 
-  - repo: https://github.com/pre-commit/mirrors-mypy
-    rev: v1.15.0
+  # Run mypy in the project venv (via uv) so the hook sees every runtime
+  # dependency (httpx, mcp, starlette, ...). The isolated mirrors-mypy env
+  # only carried pydantic, so it failed to resolve real imports. This mirrors
+  # `make typecheck` exactly.
+  - repo: local
     hooks:
       - id: mypy
-        additional_dependencies:
-          - pydantic
-          - pydantic-settings
-        args: [--config-file=pyproject.toml]
+        name: mypy
+        entry: uv run mypy
+        language: system
+        types: [python]
+        pass_filenames: false
         files: ^(src|tests)/

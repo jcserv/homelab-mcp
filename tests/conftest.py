@@ -27,6 +27,10 @@ def _env(monkeypatch: pytest.MonkeyPatch) -> None:
     """Force env so tools' internal ``get_settings()`` matches the fixtures."""
     monkeypatch.setenv("APP_HOMELAB_BASE_URL", "http://homelab.test")
     monkeypatch.setenv("APP_HOMELAB_TOKEN", "test-token")
+    monkeypatch.setenv("APP_HOME_ASSISTANT_BASE_URL", "http://ha.test")
+    monkeypatch.setenv("APP_HOME_ASSISTANT_TOKEN", "test-token")
+    monkeypatch.delenv("APP_HA_ENABLE_WRITES", raising=False)
+    monkeypatch.delenv("APP_HA_ENABLE_UNLOCK", raising=False)
     monkeypatch.delenv("APP_AUTH_TOKEN", raising=False)
 
 
@@ -40,4 +44,11 @@ def server(settings: Settings):  # type: ignore[no-untyped-def]
 def mock_homelab() -> Iterator[respx.MockRouter]:
     """respx router with the homelab service base URL pre-bound."""
     with respx.mock(base_url="http://homelab.test", assert_all_called=False) as router:
+        yield router
+
+
+@pytest.fixture
+def mock_home_assistant() -> Iterator[respx.MockRouter]:
+    """respx router with the Home Assistant base URL pre-bound."""
+    with respx.mock(base_url="http://ha.test", assert_all_called=False) as router:
         yield router
