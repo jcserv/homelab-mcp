@@ -6,8 +6,8 @@ name: Release
 # itself never publishes on its own main pushes. When you adopt this template,
 # UNCOMMENT the `push:` block below to publish on every push to main.
 on:
-  # push:
-  #   branches: [main]
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
