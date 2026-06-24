@@ -41,7 +41,32 @@ def test_health_tolerates_down_backend(
     )
     resp = _client(settings).get("/health")
     assert resp.status_code == 200
-    assert resp.json()["backends"]["home_assistant"]["up"] is False
+    backend = resp.json()["backends"]["home_assistant"]
+    assert backend["up"] is False
+    # Raw exception detail must not leak through the unauthenticated /health body.
+    assert "detail" not in backend
+
+
+def test_shutdown_closes_backends(mock_home_assistant: respx.MockRouter) -> None:
+    mock_home_assistant.get("/api/").mock(
+        return_value=httpx.Response(200, json={"message": "API running."})
+    )
+    settings = Settings(
+        transport="streamable-http",
+        home_assistant_base_url="http://ha.test",
+        home_assistant_token="test-token",
+    )
+    app = build_server(settings).streamable_http_app()
+    add_observability_routes(app, settings)
+
+    from app.registry import registry
+
+    with TestClient(app) as test_client:
+        test_client.get("/health")  # builds + caches the HA backend instance
+        instance = registry.get("home_assistant")
+        assert instance._client.is_closed is False  # type: ignore[attr-defined]
+    # Leaving the context triggers the app shutdown -> registry.aclose_all().
+    assert instance._client.is_closed is True  # type: ignore[attr-defined]
 
 
 def test_metrics_endpoint_returns_prometheus_text() -> None:

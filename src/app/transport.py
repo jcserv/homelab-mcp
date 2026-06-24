@@ -82,6 +82,16 @@ class CircuitBreaker:
             self._opened_at = None
             self._state = "closed"
 
+    def reset(self) -> None:
+        """Force the breaker back to a clean closed state.
+
+        Synchronous (no await) so it can run from non-async setup/teardown such
+        as test fixtures. Safe because it only assigns plain fields.
+        """
+        self._failures = 0
+        self._opened_at = None
+        self._state = "closed"
+
     async def record_failure(self) -> None:
         """Record a failure: count toward (or trip) the open threshold."""
         async with self._lock:

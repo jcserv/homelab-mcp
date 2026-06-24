@@ -120,6 +120,15 @@ async def test_raises_on_5xx(
     await client.aclose()
 
 
+def test_from_api_handles_missing_attributes() -> None:
+    from app.clients.home_assistant import EntityState
+
+    state = EntityState.from_api({"entity_id": "light.x", "state": "on"})
+    assert state.attributes == {}
+    assert state.friendly_name is None
+    assert state.domain == "light"
+
+
 async def test_circuit_opens_after_repeated_5xx(
     client: HomeAssistantClient, mock_home_assistant: respx.MockRouter
 ) -> None:

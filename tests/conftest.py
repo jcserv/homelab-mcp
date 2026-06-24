@@ -34,6 +34,14 @@ def _env(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv("APP_AUTH_TOKEN", raising=False)
 
 
+@pytest.fixture(autouse=True)
+def _reset_ha_breaker() -> None:
+    """Reset the shared HA breaker between tests so state can't bleed across."""
+    from app.clients.home_assistant import reset_breaker
+
+    reset_breaker()
+
+
 @pytest.fixture
 def server(settings: Settings):  # type: ignore[no-untyped-def]
     """A FastMCP server wired with the example integration."""

@@ -48,6 +48,20 @@ class EntityState(BaseModel):
         )
 
 
+# One persistent breaker shared by every per-call client (and the registry's
+# cached instance). The breaker is pure state (counters + a timestamp), so
+# sharing it costs nothing yet lets failures accumulate across calls — without
+# it, the per-call clients built in the tool path would each get a fresh breaker
+# that can never trip. Unifying it also means a failing /health probe fast-fails
+# subsequent tool calls.
+_SHARED_BREAKER = transport.CircuitBreaker()
+
+
+def reset_breaker() -> None:
+    """Reset the shared HA breaker (used by tests for isolation)."""
+    _SHARED_BREAKER.reset()
+
+
 class HomeAssistantClient:
     """Async client for the Home Assistant REST API (Backend protocol)."""
 
@@ -66,10 +80,15 @@ class HomeAssistantClient:
 
     @classmethod
     def from_settings(cls, settings: Settings) -> Self:
-        """Build a client from application settings."""
+        """Build a client from application settings.
+
+        Wires in the module-level shared breaker so per-call clients (the tool
+        path) accumulate failure state across calls instead of resetting it.
+        """
         return cls(
             settings.home_assistant_base_url,
             token=settings.home_assistant_token,
+            breaker=_SHARED_BREAKER,
         )
 
     async def _request(

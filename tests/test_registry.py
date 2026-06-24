@@ -32,14 +32,29 @@ def _factory(backend: FakeBackend):  # type: ignore[no-untyped-def]
 async def test_register_and_get() -> None:
     reg = BackendRegistry()
     backend = FakeBackend("alpha")
-    reg.register(_factory(backend))
+    reg.register("alpha", _factory(backend))
     assert reg.get("alpha") is backend
+
+
+async def test_register_does_not_build_until_get() -> None:
+    reg = BackendRegistry()
+    built = False
+
+    def make(_settings: Settings) -> Backend:
+        nonlocal built
+        built = True
+        return FakeBackend("lazy")
+
+    reg.register("lazy", make)
+    assert built is False  # registration must not build
+    reg.get("lazy")
+    assert built is True  # first get builds
 
 
 async def test_health_all_aggregates() -> None:
     reg = BackendRegistry()
-    reg.register(_factory(FakeBackend("up", up=True)))
-    reg.register(_factory(FakeBackend("down", up=False)))
+    reg.register("up", _factory(FakeBackend("up", up=True)))
+    reg.register("down", _factory(FakeBackend("down", up=False)))
     health = await reg.health_all()
     assert health["up"].up is True
     assert health["down"].up is False
@@ -47,7 +62,7 @@ async def test_health_all_aggregates() -> None:
 
 async def test_health_all_tolerates_failure() -> None:
     reg = BackendRegistry()
-    reg.register(_factory(FakeBackend("bad", raises=True)))
+    reg.register("bad", _factory(FakeBackend("bad", raises=True)))
     health = await reg.health_all()
     assert health["bad"].up is False
     assert health["bad"].detail is not None
@@ -56,7 +71,7 @@ async def test_health_all_tolerates_failure() -> None:
 async def test_aclose_all() -> None:
     reg = BackendRegistry()
     backend = FakeBackend("alpha")
-    reg.register(_factory(backend))
+    reg.register("alpha", _factory(backend))
     reg.get("alpha")
     await reg.aclose_all()
     assert backend.closed is True
@@ -68,7 +83,7 @@ async def test_aclose_all_tolerates_failure() -> None:
             raise RuntimeError("nope")
 
     reg = BackendRegistry()
-    reg.register(_factory(Boom("x")))
+    reg.register("x", _factory(Boom("x")))
     await reg.aclose_all()  # must not raise
 
 

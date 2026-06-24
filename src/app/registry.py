@@ -54,19 +54,14 @@ class BackendRegistry:
         self._factories: dict[str, Callable[[Settings], Backend]] = {}
         self._instances: dict[str, Backend] = {}
 
-    def register(self, factory: Callable[[Settings], Backend]) -> None:
-        """Register a backend factory under the name its instance reports.
+    def register(self, name: str, factory: Callable[[Settings], Backend]) -> None:
+        """Register a backend factory under ``name``.
 
-        The factory is invoked once (with settings) the first time the backend
-        is requested; the resulting instance is cached.
+        The factory is invoked lazily — once, with settings — the first time the
+        backend is requested via :meth:`get`; the resulting instance is cached.
+        Nothing is built at registration time.
         """
-        # Build once to learn the backend's reported name, then cache the
-        # instance so we don't discard it (construction is I/O-free).
-        from app.config import get_settings
-
-        instance = factory(get_settings())
-        self._factories[instance.name] = factory
-        self._instances[instance.name] = instance
+        self._factories[name] = factory
 
     def get(self, name: str, settings: Settings | None = None) -> Backend:
         """Return the cached backend for ``name``, building it if needed."""
